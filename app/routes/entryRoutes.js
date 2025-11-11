@@ -1,8 +1,8 @@
 const express = require('express');
 const { authenticate } = require('../middleware/authMiddleware');
-const { createCategory } = require('../services/categoryService');
-const {createEntry} = require("../services/entryService");
+const {createEntry, toggleEntry} = require("../services/entryService");
 const {checkListAccess} = require("../middleware/listMiddleware");
+const {checkEntryAccess} = require("../middleware/entryMiddleware");
 
 const router = express.Router();
 
@@ -25,9 +25,31 @@ router.post("/create", authenticate, checkListAccess, async (req, res) => {
             entry: newEntry
         });
     } catch (error) {
-        console.error('Error creating category:', error);
+        console.error('Error creating entry:', error);
         return res.status(500).json({ error: error.message });
     }
-})
+});
+
+
+// POST /api/entry/toggle (REQUIRE TOKEN)
+// POST params : entryId (the id of the entry the user wants to toggle) (used by checkEntryAccess)
+// RESPONSE : { message: "", entry: {...} }
+router.post("/toggle", authenticate, checkEntryAccess, async (req, res) => {
+    try {
+        const entryId = req.body.entryId;
+
+        if (!entryId) return res.status(400).json({ error: 'entryId is required' });
+
+        const entryResult = await toggleEntry(entryId);
+
+        return res.status(201).json({
+            message: 'Entry toggled successfully',
+            entry: entryResult
+        });
+    } catch (error) {
+        console.error('Error while toggling:', error);
+        return res.status(500).json({ error: error.message });
+    }
+});
 
 module.exports = router;

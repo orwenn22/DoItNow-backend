@@ -1,9 +1,10 @@
 const { User, List, Entry } = require('../models');
+const {getListAsUser} = require("./listService");
 
 /**
  *
  * @param {number} userId the id of the user creating the entry
- * @param {number} listId the id of the parent category of the ist
+ * @param {number} listId the id of the parent category of the list
  * @param {string} entryTitle name of the new entry
  * @returns {Promise<*>}
  */
@@ -38,4 +39,32 @@ async function createEntry(userId, listId, entryTitle) {
     return entry.get({ plain: true });
 }
 
-module.exports = { createEntry };
+
+async function getEntryAsUser(userId, entryId) {
+    if (!userId || !entryId) throw new Error('getEntryAsUser: userId and entryId are required');
+
+    const entry = await Entry.findByPk(entryId);
+    if (!entry) return null;
+
+    //check if user can access the list
+    const list = await getListAsUser(userId, entry.listId);
+    if (!list) return null;
+
+    return entry.get({ plain: true });
+}
+
+
+async function toggleEntry(entryId) {
+    if (!entryId) throw new Error('toggleEntry: entryId is required');
+
+    const entry = await Entry.findByPk(entryId);
+    if (!entry) return new Error('toggleEntry: entry not found');
+
+    entry.entryStatus = !entry.entryStatus;
+
+    await entry.save();
+
+    return entry.get({ plain: true });
+}
+
+module.exports = { createEntry, getEntryAsUser, toggleEntry };
