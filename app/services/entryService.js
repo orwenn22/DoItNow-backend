@@ -1,0 +1,41 @@
+const { User, List, Entry } = require('../models');
+
+/**
+ *
+ * @param {number} userId the id of the user creating the entry
+ * @param {number} listId the id of the parent category of the ist
+ * @param {string} entryTitle name of the new entry
+ * @returns {Promise<*>}
+ */
+async function createEntry(userId, listId, entryTitle) {
+    if (!userId || !listId || !entryTitle) {
+        throw new Error('createList: userId, listId and entryTitle are required');
+    }
+
+    //check if user exists
+    const user = await User.findByPk(userId);
+    if (!user) {
+        throw new Error(`User with ID ${userId} not found`);
+    }
+
+    //check if list exists
+    const list = await List.findByPk(listId);
+    if (!list) {
+        throw new Error(`List with ID ${listId} not found`);
+    }
+
+    const entry = await Entry.create({
+        entryTitle,
+        entryDate: new Date(), //TODO: get this from param
+        entryDescription: "",
+        entryStatus: false,
+
+        //foreign keys
+        listId,
+        userId
+    });
+
+    return entry.get({ plain: true });
+}
+
+module.exports = { createEntry };
