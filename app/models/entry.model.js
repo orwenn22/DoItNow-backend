@@ -15,7 +15,7 @@ module.exports = (sequelize) => {
     });
 
     Entry.associate = (models) => {
-        Entry.belongsTo(models.List, { foreignKey: 'listId', as: 'list' });
+        Entry.belongsTo(models.List, { foreignKey: 'listId', as: 'list' }); //onDelete: cascade ?
         Entry.belongsTo(models.User, { foreignKey: 'userId', as: 'creator' });
     };
 

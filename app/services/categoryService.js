@@ -15,6 +15,7 @@ async function createCategory(userId, categoryName) {
     return category.get({ plain: true });
 }
 
+
 /**
  * get a category as a user. Returns null if the specified userid don't have access to the category, or if it doesn't exist
  * @param {number} userId
@@ -38,4 +39,24 @@ async function getCategoryAsUser(userId, categoryId) {
     if (!shared) return null;
     return category;
 }
-module.exports = { createCategory, getCategoryAsUser };
+
+
+/**
+ * delete a category as a user. the userid isn't the owner of the category then an error will be thrown
+ * @param {number} userId
+ * @param {number }categoryId
+ * @returns {Promise<boolean>}
+ */
+async function deleteCategoryAsUser(userId, categoryId) {
+    if (!userId || !categoryId) throw new Error('deleteCategory: userId and categoryId are required');
+
+    const category = await Category.findByPk(categoryId);
+    if (!category) throw new Error(`deleteCategory: category doesn't exist`);
+
+    if (category.ownerUserId !== userId) return false;
+
+    await category.destroy();
+    return true;
+}
+
+module.exports = { createCategory, getCategoryAsUser, deleteCategoryAsUser };

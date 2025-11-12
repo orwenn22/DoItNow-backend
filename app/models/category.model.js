@@ -13,7 +13,7 @@ module.exports = (sequelize) => {
 
     Category.associate = (models) => {
         Category.belongsTo(models.User, { foreignKey: 'ownerUserId', as: 'owner' });
-        Category.hasMany(models.List, { foreignKey: 'categoryId', as: 'lists' });
+        Category.hasMany(models.List, { foreignKey: 'categoryId', as: 'lists' }); //onDelete: 'CASCADE', hooks: true
 
         //for "Shared"
         Category.belongsToMany(models.User, {

@@ -1,6 +1,7 @@
 const express = require('express');
 const { authenticate } = require('../middleware/authMiddleware');
-const { createCategory } = require('../services/categoryService');
+const { createCategory, deleteCategoryAsUser} = require('../services/categoryService');
+const { checkCategoryAccess } = require("../middleware/categoryMiddleware");
 
 const router = express.Router();
 
@@ -9,7 +10,7 @@ const router = express.Router();
 // RESPONSE : { message: "", category: {...} }
 router.post("/create", authenticate, async (req, res) => {
     try {
-        const userId = req.user.userId; //from middleware
+        const userId = req.user.userId; //from authenticate middleware
         const { categoryName } = req.body;
 
         if (!categoryName) {
@@ -22,6 +23,28 @@ router.post("/create", authenticate, async (req, res) => {
             message: 'Category created successfully',
             category: newCategory
         });
+    } catch (error) {
+        console.error('Error creating category:', error);
+        return res.status(500).json({ error: error.message });
+    }
+})
+
+
+// POST /api/category/delete (REQUIRE TOKEN)
+// POST params : categoryId (the category the user wants to delete)
+// RESPONSE : { message: "", result: boolean }
+router.post("/delete", authenticate, checkCategoryAccess, async (req, res) => {
+    try {
+        const userId = req.user.userId; //from authenticate middleware
+        const { categoryId } = req.body;
+
+        //TODO: technically we could just delete the category here in less than two lines, but idk if it's a good idea
+        const result = await deleteCategoryAsUser(userId, categoryId);
+
+        return res.status(201).json({
+            message: 'Request handled successfully', //TODO: different message if deleting fails?
+            result
+        })
     } catch (error) {
         console.error('Error creating category:', error);
         return res.status(500).json({ error: error.message });
