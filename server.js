@@ -1,4 +1,5 @@
 //libs
+const cors = require('cors');
 const express = require('express');
 const {json, urlencoded} = require("express/lib/express");
 const { sequelize } = require('./app/models');
@@ -10,9 +11,15 @@ const categoryRoutes = require('./app/routes/categoryRoutes');
 const listRoutes = require('./app/routes/listRoutes');
 const entryRoutes = require('./app/routes/entryRoutes');
 
+const corsOption = {
+    origin: 'http://localhost:5173',
+    credentials:true,
+}
+
 const PORT = 8080;
 
 const app = express();
+app.use(cors(corsOption));
 app.use(json());
 app.use(urlencoded({extended: true}));
 
