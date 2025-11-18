@@ -1,6 +1,6 @@
 const express = require('express');
 const { authenticate } = require('../middleware/authMiddleware');
-const {createEntry, toggleEntry} = require("../services/entryService");
+const {createEntry, toggleEntry, deleteEntry } = require("../services/entryService");
 const {checkListAccess} = require("../middleware/listMiddleware");
 const {checkEntryAccess} = require("../middleware/entryMiddleware");
 
@@ -51,5 +51,28 @@ router.post("/toggle", authenticate, checkEntryAccess, async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 });
+
+
+// POST /api/entry/delete (REQUIRE TOKEN)
+// POST params : entryId (the id of the entry the user wants to delete) (used by checkEntryAccess)
+// RESPONSE : { message: "", result: boolean }
+router.post("/delete", authenticate, checkEntryAccess, async (req, res) => {
+    try {
+        const entryId = req.body.entryId;
+
+        if (!entryId) return res.status(400).json({ error: 'entryId is required' });
+
+        const result = await deleteEntry(entryId);
+
+        return res.status(201).json({
+            message: 'Entry deleted successfully',
+            result: result
+
+        })
+    } catch (error) {
+        console.error('Error deleting entry:', error);
+        return res.status(500).json({ error: error.message });
+    }
+})
 
 module.exports = router;

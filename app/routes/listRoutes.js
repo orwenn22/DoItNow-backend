@@ -1,7 +1,8 @@
 const express = require('express');
 const { authenticate } = require('../middleware/authMiddleware');
 const  { checkCategoryAccess } = require('../middleware/categoryMiddleware');
-const { createList } = require('../services/listService');
+const { createList, deleteList } = require('../services/listService');
+const {checkListAccess} = require("../middleware/listMiddleware");
 
 const router = express.Router();
 
@@ -19,6 +20,23 @@ router.post('/create', authenticate, checkCategoryAccess, async (req, res) => {
         res.status(201).json({ message: 'List created successfully', list });
     } catch (err) {
         console.error('Error creating list:', err);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+
+// POST /api/list/delete (REQUIRE TOKEN)
+// POST params: listId (the list we want to delete)
+// RESPONSE : {message: "", result: boolean}
+router.post('/delete', authenticate, checkListAccess, async (req, res) => {
+    try {
+        const listId = req.body.listId;
+        if (!listId) return new Error("listId is required");
+
+        const result = await deleteList(listId);
+        res.status(201).json({ message: "list deleted successfully", result });
+    } catch (err) {
+        console.error("Error deleting list:", err);
         res.status(500).json({ error: err.message });
     }
 });

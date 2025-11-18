@@ -67,4 +67,14 @@ async function toggleEntry(entryId) {
     return entry.get({ plain: true });
 }
 
-module.exports = { createEntry, getEntryAsUser, toggleEntry };
+async function deleteEntry(entryId) {
+    if (!entryId) throw new Error('deleteEntry: entryId is required');
+
+    const entry = await Entry.findByPk(entryId);
+    if (!entry) return new Error('entryId is required');
+
+    await entry.destroy();
+    return true;
+}
+
+module.exports = { createEntry, getEntryAsUser, toggleEntry, deleteEntry };

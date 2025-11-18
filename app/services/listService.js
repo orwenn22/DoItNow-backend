@@ -1,4 +1,4 @@
-const { User, Category, List } = require('../models');
+const { User, Category, List, Entry} = require('../models');
 const { getCategoryAsUser} = require("./categoryService");
 
 /**
@@ -49,4 +49,15 @@ async function getListAsUser(userId, listId) {
     return category;
 }
 
-module.exports = { createList, getListAsUser }
+
+async function deleteList(listId) {
+    if (!listId) throw new Error('deleteList: listId is required');
+
+    const list = await List.findByPk(listId);
+    if (!list) return new Error("can't find list");
+
+    await list.destroy();
+    return true;
+}
+
+module.exports = { createList, getListAsUser, deleteList }
