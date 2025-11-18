@@ -44,7 +44,7 @@ async function getCategoryAsUser(userId, categoryId) {
 /**
  * delete a category as a user. the userid isn't the owner of the category then an error will be thrown
  * @param {number} userId
- * @param {number }categoryId
+ * @param {number} categoryId
  * @returns {Promise<boolean>}
  */
 async function deleteCategoryAsUser(userId, categoryId) {
@@ -59,4 +59,35 @@ async function deleteCategoryAsUser(userId, categoryId) {
     return true;
 }
 
-module.exports = { createCategory, getCategoryAsUser, deleteCategoryAsUser };
+
+/**
+ * Share a category with a user (NOTE: this doesn't check if the user is allowed to share)
+ * @param userEmail the category will be shared with this user
+ * @param categoryId the category we are trying to share
+ * @returns {Promise<void>}
+ */
+async function shareCategory(userEmail, categoryId) {
+    if (!userEmail || !categoryId) throw new Error('shareCategory: userEmail and categoryId are required');
+
+    //const user = await User.findByPk(userId);
+    const user = await User.findOne({ where: { userEmail: userEmail } });
+    if (!user) throw new Error(`shareCategory: user not found`);
+    const userId = user.userId;
+
+    //check if category exists
+    const category = await Category.findByPk(categoryId);
+    if (!category) throw new Error(`shareCategory: category not found`);
+
+    //check if the user we are sharing with is the owner
+    if (category.ownerUserId === userId) throw new Error('shareCategory: userId is owner of category');
+
+    //check if the user already has access
+    const shared = await SharedCategory.findOne({where: { userId, categoryId }});
+    if (shared) throw new Error('shareCategory: category already shared with this user');
+
+    const new_shared = await SharedCategory.create({userId, categoryId});
+    return new_shared.get({ plain: true });
+}
+
+
+module.exports = { createCategory, getCategoryAsUser, deleteCategoryAsUser, shareCategory };

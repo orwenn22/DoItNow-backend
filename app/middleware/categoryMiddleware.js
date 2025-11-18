@@ -32,4 +32,6 @@ async function checkCategoryAccess(req, res, next) {
     }
 }
 
+//TODO: checkCategoryOwnership middleware?
+
 module.exports = {checkCategoryAccess};
