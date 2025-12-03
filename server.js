@@ -39,3 +39,4 @@ app.use('/api/list', listRoutes);
 app.use('/api/entry', entryRoutes);
 
 app.listen(PORT, ()=> console.log(`Listening on ${PORT}`));
+    

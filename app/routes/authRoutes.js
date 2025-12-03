@@ -10,18 +10,30 @@ const router = express.Router();
 // POST params : userName (name of the user to create)
 //               userEamil (email of the user to create)
 //               userPassword (password of the user)
+// POST /api/auth/register
 router.post('/register', async (req, res) => {
     try {
-        console.log(req.body);
-        const { userName, userEmail, userPassword } = req.body;
+        console.log("Reçu du frontend:", req.body); // Pour le debug
 
-        if (!userName || !userEmail || !userPassword) {
-            return res.status(400).json({ error: 'Missing required fields' });
+        // 1. We take the info send by the Frontend (username, email, password)
+        const { username, email, password } = req.body;
+
+        // 2. Verification
+        if (!username || !email || !password) {
+            return res.status(400).json({ error: 'Missing required fields (username, email, password)' });
         }
 
-        const user = await registerUser({ userName, userEmail, userPassword });
+        /// 3. The service is called by mapping to the names of your BDD (userName, userEmail...)
+        //   transformation of 'username' to 'userName' here
+        const user = await registerUser({ 
+            userName: username, 
+            userEmail: email, 
+            userPassword: password 
+        });
+
         res.status(201).json({ message: 'User registered successfully', user });
     } catch (err) {
+        console.error(err);
         res.status(400).json({ error: err.message });
     }
 });
