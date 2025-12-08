@@ -9,16 +9,18 @@ const router = express.Router();
 // POST /api/entry/create (REQUIRE TOKEN)
 // POST params : listId (the list in which the user want to create the entry) (used by checkListAccess)
 //               entryTitle (the name of the entry to create)
+//               date (the date of the entry)
 // RESPONSE : { message: "", entry: {...} }
 router.post("/create", authenticate, checkListAccess, async (req, res) => {
     try {
         const userId = req.user.userId; //from middleware
-        const { listId, entryTitle } = req.body;
+        const { listId, entryTitle, date } = req.body;
 
         if (!entryTitle) return res.status(400).json({ error: 'entryTitle is required' });
         if (!listId) return res.status(400).json({ error: 'listId is required' });
+        if (!date) return res.status(400).json({ error: 'date is required' });
 
-        const newEntry = await createEntry(userId, listId, entryTitle);
+        const newEntry = await createEntry(userId, listId, entryTitle, date);
 
         return res.status(201).json({
             message: 'Category created successfully',

@@ -6,12 +6,15 @@ const {getListAsUser} = require("./listService");
  * @param {number} userId the id of the user creating the entry
  * @param {number} listId the id of the parent category of the list
  * @param {string} entryTitle name of the new entry
+ * @param {string} dateString the date as a string
  * @returns {Promise<*>}
  */
-async function createEntry(userId, listId, entryTitle) {
+async function createEntry(userId, listId, entryTitle, dateString) {
     if (!userId || !listId || !entryTitle) {
         throw new Error('createList: userId, listId and entryTitle are required');
     }
+
+    const date = (!dateString) ? new Date() : new Date(dateString);
 
     //check if user exists
     const user = await User.findByPk(userId);
@@ -27,7 +30,7 @@ async function createEntry(userId, listId, entryTitle) {
 
     const entry = await Entry.create({
         entryTitle,
-        entryDate: new Date(), //TODO: get this from param
+        entryDate: date,
         entryDescription: "",
         entryStatus: false,
 

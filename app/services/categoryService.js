@@ -89,38 +89,4 @@ async function shareCategory(userEmail, categoryId) {
     return new_shared.get({ plain: true });
 }
 
-/**
- * Get all categories available to the user (Owned + Shared)
- * @param {number} userId
- * @returns {Promise<*>}
- */
-async function getAllCategories(userId) {
-    if (!userId) throw new Error('getAllCategories: userId is required');
-
-    // 1. Récupérer les catégories dont je suis le propriétaire
-    const ownedCategories = await Category.findAll({
-        where: { ownerUserId: userId }
-    });
-
-    // 2. Récupérer les catégories partagées avec moi
-    // On cherche dans la table de liaison SharedCategory
-    const sharedLinks = await SharedCategory.findAll({
-        where: { userId: userId }
-    });
-    
-    // On extrait les IDs des catégories partagées
-    const sharedCategoryIds = sharedLinks.map(link => link.categoryId);
-
-    // On récupère les infos de ces catégories partagées
-    let sharedCategories = [];
-    if (sharedCategoryIds.length > 0) {
-        sharedCategories = await Category.findAll({
-            where: { categoryId: sharedCategoryIds }
-        });
-    }
-
-    // 3. On combine les deux listes (ou on renvoie un objet séparé selon ton besoin)
-    // Ici, je les mets toutes dans une seule liste simple
-    return [...ownedCategories, ...sharedCategories];
-} 
-module.exports = { createCategory, getCategoryAsUser, deleteCategoryAsUser, shareCategory,getAllCategories };
+module.exports = { createCategory, getCategoryAsUser, deleteCategoryAsUser, shareCategory };
