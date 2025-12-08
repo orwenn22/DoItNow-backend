@@ -1,6 +1,6 @@
 const express = require('express');
 const { authenticate } = require('../middleware/authMiddleware');
-const { createCategory, deleteCategoryAsUser, shareCategory} = require('../services/categoryService');
+const { createCategory, deleteCategoryAsUser,getAllCategories, shareCategory} = require('../services/categoryService');
 const { checkCategoryAccess } = require("../middleware/categoryMiddleware");
 
 const router = express.Router();
@@ -76,4 +76,14 @@ router.post("/share", authenticate, checkCategoryAccess, async (req, res) => {
     }
 });
 
+router.get("/all", authenticate, async (req, res) => {
+    try {
+        const userId = req.user.userId; // Récupéré via le token
+        const categories = await getAllCategories(userId);
+        res.status(200).json(categories);
+    } catch (error) {
+        console.error('Error fetching categories:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
 module.exports = router;
